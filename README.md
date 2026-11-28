@@ -2,29 +2,27 @@
 
 个人技能集线器：学习、开发、写作与面试等可复用工作流。
 
+本仓库是唯一真身，各 harness 通过软链接入，不复制目录。
+
 ---
 
 ## 技能清单
 
-### 已有技能
-
 | 技能 | 说明 |
 |------|------|
-| `agent-instructions` | 统一管理所有 AI harness 的全局与项目级指令文件（AGENTS.md / CLAUDE.md / GEMINI.md 等）。 |
-| `ai-friends` | AI 友好化工程建设顾问。 |
-| `bago-answers` | 面试八股文答案生成器。 |
-| `brainstorming` | 在任何创意工作之前必须使用 - 创建功能、构建组件、添加功能或修改行为。 |
-| `browser-use` | Automates browser interactions for web testing, form filling, screenshots, and data ext… |
-| `code-study-doc` | 代码研读与学习文档：深度研读（Markdown）、分层导学（离线交互 HTML，含模板），支持项目入门与跨会话进度。 |
-| `frontend-design` | Create distinctive, production-grade frontend interfaces with high design quality. Use … |
-| `handoff` | 跨会话上下文接力。 |
-| `humanizer` | Rewrite AI-sounding text so it reads like the writer without changing what it says. Use… |
-| `interview-playbook-generator` | 项目/实习面试话术生成器。 |
-| `project-coach` | 项目面试辅导教练。 |
-| `ptdd` | 帮助完成从方案设计到实施的完整流程。 |
-| `resume-optimizer-java` | 专属简历优化器，面向大厂 Java 后端秋招。 |
-| `retro` | 需求复盘文档生成。 |
-| `web-design-guidelines` | Review UI code for Web Interface Guidelines compliance. Use when asked to "review my UI… |
+| `agent-instructions` | 统一管理所有 AI harness 的全局与项目级指令文件（AGENTS.md / CLAUDE.md / GEMINI.md 等），一个真身 + 多条软链。 |
+| `ai-friends` | AI 友好化工程建设顾问：AGENTS.md 诊断、agent_docs 规划、多工具共享架构、规范文档与事故案例库。 |
+| `bago-answers` | 面试八股文答案生成器，用结构化模板输出有对比、有术语的后端基础题答案。 |
+| `browser-use` | 浏览器自动化：网页测试、表单填写、截图与数据提取。 |
+| `code-study-doc` | 代码研读与学习文档：Markdown 深度研读，或分层导学的离线交互 HTML。 |
+| `frontend-design` | 生产级前端设计，避开通用「AI 味」审美，强调字体、配色、动效与版式。 |
+| `handoff` | 跨会话上下文接力，生成 HANDOFF.md 供下次会话续接。 |
+| `humanizer` | 把 AI 味文本改写得像本人写的，不改变原意。 |
+| `interview-playbook-generator` | 项目/实习面试话术生成器，含业务流程阐述与追问准备。 |
+| `project-coach` | 项目面试辅导教练：60 秒/3 分钟话术、追问预测、技术亮点挖掘。 |
+| `ptdd` | 从方案设计到 TDD 实施的完整流程，适用于新功能、重构与 bug 修复。 |
+| `resume-optimizer-java` | 面向大厂 Java 后端秋招的简历优化器：诊断、ATS 版 + 面试叙事版、风险标记。 |
+| `web-design-guidelines` | 按 Vercel Web Interface Guidelines 审查 UI 代码的可访问性、交互与最佳实践。 |
 
 ---
 
@@ -34,16 +32,21 @@
 my-skill-hub/
 ├── README.md
 └── <skill-name>/
-    ├── SKILL.md
+    ├── SKILL.md          # frontmatter 至少包含 name 和 description
     └── references/ | scripts/ | assets/   （可选）
 ```
 
----
-
 ## 安装
 
-把需要的技能目录软链到对应 harness 的 skills 目录，例如：
+`~/.config/shared-skills` 指向本仓库，各 harness 的 skills 目录再指向它：
 
 ```bash
-ln -s "$PWD/<skill-name>" ~/.claude/skills/<skill-name>
+ln -sfn "$PWD" ~/.config/shared-skills
+ln -sfn ~/.config/shared-skills ~/.claude/skills    # Claude Code
+ln -sfn ~/.config/shared-skills ~/.zcode/skills     # ZCode
+ln -sfn ~/.config/shared-skills ~/.dsh/skills       # DeepSeek Harness
 ```
+
+- 新增 harness 只加一条软链，不复制目录、不维护第二份。
+- DSH 只解析带 `name` 和 `description` 的 `SKILL.md`；根目录的 `README.md` 这类无 frontmatter 的文件会被忽略。
+- 项目专属技能不要放这里，放 `<repo>/.agents/skills/`，DSH 会自动加载。
