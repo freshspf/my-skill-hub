@@ -10,6 +10,7 @@
 
 | 技能 | 说明 |
 |------|------|
+| `add-to-agentsmd` | 把对话中出现的纠正与偏好追加进项目 AGENTS.md，只追加不覆盖，默认不动全局真身。 |
 | `agent-instructions` | 统一管理所有 AI harness 的全局与项目级指令文件（AGENTS.md / CLAUDE.md / GEMINI.md 等），一个真身 + 多条软链。 |
 | `ai-friends` | AI 友好化工程建设顾问：AGENTS.md 诊断、agent_docs 规划、多工具共享架构、规范文档与事故案例库。 |
 | `bago-answers` | 面试八股文答案生成器，用结构化模板输出有对比、有术语的后端基础题答案。 |
