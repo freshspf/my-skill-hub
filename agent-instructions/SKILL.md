@@ -1,110 +1,44 @@
 ---
 name: agent-instructions
-description: 统一管理所有 AI harness 的全局与项目级指令文件（AGENTS.md / CLAUDE.md / GEMINI.md 等）。当用户说"配置新 harness 的规则"、"AGENTS.md 和 CLAUDE.md 怎么放"、"全局规则同步"、"把某工具接入我的全局配置"、"我的规则没生效"时使用。规则：一个真身 + 多条软链，只编辑真身，绝不复制。
+description: 设计、接入、迁移或排查 AI harness 的全局/项目级指令文件与软链接布局。当用户提到 AGENTS.md、CLAUDE.md、GEMINI.md 的共享、迁移、新工具接入或规则未生效时使用。以一个真身、按工具文档接入为准；先检查现状，避免覆盖已有内容。
 ---
 
-# Agent Instructions 布局与同步规则
+# 管理 AI 指令文件
 
-把所有 harness 的全局指令收敛成 **一个真身 + 多条软链**。本 skill 只讲规则，不附带脚本；按下面的步骤直接操作即可。
+目标是让每份规则有明确作用域和唯一维护来源，同时保留各 harness 实际支持的入口。先检查，再决定是否需要迁移；不要为了统一形式而改动已能正确工作的布局。
 
-## 固定布局
+## 推荐布局
 
-```
-~/.config/shared-agents/AGENTS.md          # 唯一真身，mode 600
-        ↑
-        ├── ~/.claude/CLAUDE.md            # Claude Code
-        ├── ~/.codex/AGENTS.md             # Codex
-        ├── ~/.zcode/AGENTS.md             # ZCode
-        └── ~/.config/opencode/AGENTS.md   # opencode
-```
+- 全局：`~/.config/shared-agents/AGENTS.md` 是唯一真身，权限为 `600`；已确认支持的 harness 入口使用指向它的绝对软链接。
+- 本机资料：`~/.config/shared-agents/local-ops/` 用于保存代理、Python 环境等按需资料；主文件只写“什么时候读哪份文件”。目录权限为 `700`，含凭据的文件为 `600`，不提交或同步。
+- 项目：仓库根目录 `AGENTS.md` 保存项目规则；需要兼容读取 `CLAUDE.md` 的工具时，可使用 `CLAUDE.md -> AGENTS.md` 相对软链接。
+- 项目级规则只影响该仓库；不要把项目约定混入全局真身。Skills 与指令分开维护。
 
-项目级（每个仓库）：
+这些是推荐布局，不代表每个工具都采用相同文件名或自动读取软链接。以工具当前文档和实际配置为准。
 
-```
-<repo>/AGENTS.md                            # 真身
-<repo>/CLAUDE.md -> AGENTS.md               # 相对软链
-```
+## 安全迁移流程
 
-真身可能含凭据，必须 `chmod 600`。
+1. **盘点**：确认目标工具、当前版本、官方支持的指令入口，以及相关文件是普通文件、软链接还是不存在。读取现有内容和指向，检查工作区状态。
+2. **确定作用域与真身**：区分全局偏好和项目约定；明确哪份文件是权威来源。若已有有效架构，优先沿用。
+3. **处理现有内容**：目标缺失时再创建入口。目标为软链接时先确认链接目标；目标为普通文件时先比较内容。相同内容可规划迁移，不同内容先向用户说明差异（隐去凭据）并确认合并方案。不要静默覆盖、删除或丢弃规则，也不要机械保留重复或过时内容。
+4. **建立链接**：仅在确认目标路径和类型后创建或更新软链接。避免对不明路径使用可能覆盖目标或作用于目录的命令。迁移前保留需要恢复的原文件。
+5. **验证**：用 `readlink`（或系统等效方式）确认链接目标，并直接检查真身内容及权限。只有当用户要求内容完整性校验或迁移无法直接检查时才计算哈希。确认对应 harness 确实读取该入口。
+6. **交付**：说明真身、接入入口、变更范围、冲突处理和任何尚未验证的工具入口。不要提交或推送，除非用户明确要求。
 
-## 配置顺序（照这个做，不要跳）
+## 全局文件与敏感信息
 
-1. **确认真身**：`~/.config/shared-agents/AGENTS.md`；不存在就创建并 `chmod 600`
-2. **合并内容**（从旧文件迁移时）：把各 harness 的旧规则按主题合并成一份，不丢任何小节
-3. **全局接入**：让每个 harness 的全局指令路径成为指向真身的绝对软链
-4. **项目规范化**：每个仓库用真 `AGENTS.md`，`CLAUDE.md` 为相对软链
-5. **校验**：所有链接指向真身，`shasum -a 256` 全部相等
-6. **告知用户**：下个会话才生效；真身含凭据时会进入所有 harness 的上下文
+全局指令通常会进入每次会话上下文，因此真身应以稳定、通用、非敏感的协作规则为主。不要把密码、Token、私钥等凭据写进共享规则；按需使用本机受限资料或受支持的凭据存储。若现有全局文件含凭据，迁移前说明其会被哪些 harness 加载，并与用户确认安全处理方式。文件权限按实际敏感级别设置；含敏感内容的本机文件应限制访问并避免同步或提交。
 
-### 第 3 步的具体做法
+## 常见任务
 
-```sh
-CANON=~/.config/shared-agents/AGENTS.md
-chmod 600 "$CANON"
+### 接入新 harness
 
-# 目标已存在且是软链：改指向
-ln -sfn "$CANON" ~/.claude/CLAUDE.md
+查阅该工具当前版本文档，确认全局指令入口和软链接支持；然后检查该路径是否已有内容。仅在无冲突且路径确认后创建链接。若工具不支持共享文件入口，说明限制，保留原有配置，不用复制文件来模拟同步。
 
-# 目标是真文件：先看内容，一致就直接换链；不同则先合并，备份后再换
-cmp -s ~/.codex/AGENTS.md "$CANON" && ln -sfn "$CANON" ~/.codex/AGENTS.md
+### 项目级 `CLAUDE.md` 兼容
 
-# 目标不存在：直接建链
-ln -s "$CANON" ~/.zcode/AGENTS.md
-```
+只有确认 Claude Code 或项目约定需要此入口时，才建立 `CLAUDE.md -> AGENTS.md`。若 `CLAUDE.md` 是独立真文件，先比较和合并；不得直接改名或替换而丢失内容。子目录中已有独立规则时，尊重其作用域。
 
-不要用 `cp` 制造第二份；不要再维护某一份“主文件”的例外。
+### 规则未生效
 
-### 第 4 步的具体做法
-
-```sh
-# 只有 CLAUDE.md 真文件：改名后建相对软链
-mv repo/CLAUDE.md repo/AGENTS.md
-ln -s AGENTS.md repo/CLAUDE.md
-
-# 只有 AGENTS.md：补软链
-ln -s AGENTS.md repo/CLAUDE.md
-
-# 两者都是真文件：先 diff；内容相同才换链，不同则人工合并后再换
-diff repo/AGENTS.md repo/CLAUDE.md
-```
-
-方向永远是 `CLAUDE.md -> AGENTS.md`，用相对路径。子目录里已有的独立 `AGENTS.md` 保持真文件，不用补 `CLAUDE.md`（它只影响该子树）。
-
-## 接入一个新 harness
-
-1. 查该工具的全局指令路径（文档里的 global instructions / user rules / memory）。常见位置：
-   - `~/.<tool>/AGENTS.md`
-   - `~/.<tool>/CLAUDE.md`
-   - `~/.config/<tool>/AGENTS.md`
-   - Gemini CLI：`~/.gemini/GEMINI.md`
-2. 不确定就先看配置目录：`ls -la ~/.<tool>/ ~/.config/<tool>/ | grep -iE '\.md|rules|memory'`
-3. 建绝对软链到真身：`ln -s ~/.config/shared-agents/AGENTS.md <path>`
-4. 如果目标已有真文件：先 `diff`，内容不同就合并；需要保留旧文件时备份为 `<path>.bak.<时间>`
-5. `readlink <path>` 和 `shasum -a 256` 校验
-6. 查文档确认该工具真的读这个路径，不要假设
-
-## 校验清单
-
-```sh
-readlink ~/.claude/CLAUDE.md ~/.codex/AGENTS.md ~/.zcode/AGENTS.md
-shasum -a 256 ~/.config/shared-agents/AGENTS.md ~/.claude/CLAUDE.md ~/.codex/AGENTS.md ~/.zcode/AGENTS.md
-```
-
-全部 hash 相同、全部指向真身才算完成。
-
-## 硬性规则
-
-1. **只编辑真身**；任何 harness 路径都是软链，不改内容。
-2. 新增 harness = 加一条软链，不新建副本。
-3. 内容冲突先合并再建链；合并前把 `diff` 给人看，不自动选一边。
-4. 纯改名/迁移要校验前后 hash，确认内容零变化。
-5. 不提交、不推送，除非用户明确要求。
-6. 真身含凭据时提醒一次：它现在会进入所有 harness 的每次会话。
-7. skills 与 instructions 分开：`~/.config/shared-skills/` 放技能，`~/.config/shared-agents/` 放指令。
-
-## 排障
-
-- **规则没生效**：先 `readlink` 看是否指向真身；再看真身内容；最后确认是否新会话（当前会话加载的是旧内容）。
-- **某工具读不到**：确认该工具的实际路径（不同版本可能改名），用最小改动测试一次。
-- **链接指错/嵌套**：删掉重链，不要用 `ln -sf` 覆盖软链所在的目录。
-- **两份内容分叉**：以真身为准合并，删除多余副本前先备份。
+依次确认：工具是否支持该文件路径、入口是否指向预期真身、真身内容是否正确、会话是否在更新后启动。若路径或读取行为仍不确定，先查工具文档或配置，不通过复制更多文件来猜测解决。
