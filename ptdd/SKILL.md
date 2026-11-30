@@ -1,6 +1,7 @@
 ---
 name: ptdd
 description: 帮助完成从方案设计到实施的完整流程。接受用户需求，通过头脑风暴完善方案,输出设计文档，然后按照 TDD 方法实施开发。适用于新功能开发、功能增强、重构、bug 修复或重大功能变更时。
+disable-model-invocation: true
 ---
 
 # PTDD 开发工作流程
