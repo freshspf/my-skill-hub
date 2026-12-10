@@ -1,0 +1,18 @@
+{
+  "session-bridge": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ~/.config/shared-skills/session-bridge/scripts/bridge.py hook antigravity SessionStart",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ~/.config/shared-skills/session-bridge/scripts/bridge.py hook antigravity PreInvocation",
+        "timeout": 5
+      }
+    ]
+  }
+}

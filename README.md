@@ -20,9 +20,11 @@
 | `handoff` | 跨会话上下文接力，生成 HANDOFF.md 供下次会话续接。 |
 | `humanizer` | 把 AI 味文本改写得像本人写的，不改变原意。 |
 | `interview-playbook-generator` | 项目/实习面试话术生成器，含业务流程阐述与追问准备。 |
+| `pm-dispatch` | 主从分层协作工作流（主会话 PM/Planner + 子会话 Worker），支持配合 `session-bridge` 跨工具接力。 |
 | `project-coach` | 项目面试辅导教练：60 秒/3 分钟话术、追问预测、技术亮点挖掘。 |
 | `ptdd` | 从方案设计到 TDD 实施的完整流程，适用于新功能、重构与 bug 修复。 |
 | `resume-optimizer-java` | 面向大厂 Java 后端秋招的简历优化器：诊断、ATS 版 + 面试叙事版、风险标记。 |
+| `session-bridge` | 跨 AI Harness 纯只读会话上下文桥接器（Antigravity / OpenCode / Codex / Claude / T3），含全局 Hook 安装器与排障文档。 |
 | `web-design-guidelines` | 按 Vercel Web Interface Guidelines 审查 UI 代码的可访问性、交互与最佳实践。 |
 
 ---
